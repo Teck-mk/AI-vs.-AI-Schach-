@@ -37,7 +37,11 @@ const ui = {
   whiteNodes: $("whiteNodes"),
   blackNodes: $("blackNodes"),
   whitePV: $("whitePV"),
-  blackPV: $("blackPV")
+  blackPV: $("blackPV"),
+  whiteProgress: $("whiteProgress"),
+  blackProgress: $("blackProgress"),
+  whiteProgressText: $("whiteProgressText"),
+  blackProgressText: $("blackProgressText")
 };
 
 const game = new Chess();
@@ -459,6 +463,9 @@ function paintEngineAnalysis() {
     $(prefix + "Depth").textContent = info.depth ? "D" + info.depth : "—";
     $(prefix + "Nodes").textContent = info.nps ? formatCompact(info.nps) : "—";
     $(prefix + "PV").textContent = pvToSan(info.fen, info.pv);
+    const progress = Math.max(3, Math.min(100, (Number(info.depth || 0) / 40) * 100));
+    $(prefix + "Progress").style.width = progress + "%";
+    $(prefix + "ProgressText").textContent = "TIEFE " + (info.depth || 0) + " · " + formatCompact(info.nodes || 0) + " KNOTEN";
   }
 }
 
@@ -472,6 +479,10 @@ function updateAnalysis(color, info, fen) {
 
 function resetAnalysis() {
   lastAnalysis = { w: null, b: null };
+  for (const prefix of ["white", "black"]) {
+    $(prefix + "Progress").style.width = "0%";
+    $(prefix + "ProgressText").textContent = "WARTET";
+  }
   for (const prefix of ["white", "black"]) {
     $(prefix + "Eval").textContent = "—";
     $(prefix + "Depth").textContent = "—";
@@ -529,6 +540,9 @@ async function probeSyzygy(fen) {
 function showTablebaseAnalysis(color, result, fen) {
   lastAnalysis[color] = { fen, tablebase: result };
   paintEngineAnalysis();
+  const prefix = color === "w" ? "white" : "black";
+  $(prefix + "Progress").style.width = "100%";
+  $(prefix + "ProgressText").textContent = "EXAKTER TABELLENZUG";
 }
 
 async function playLoop(token) {
@@ -651,6 +665,9 @@ function pauseGame() {
   currentEngine = null;
   activeColor = null;
   ui.engineStatus.textContent = "Partie pausiert.";
+  for (const prefix of ["white", "black"]) {
+    if ($(prefix + "ProgressText").textContent !== "EXAKTER TABELLENZUG") $(prefix + "ProgressText").textContent = "PAUSIERT";
+  }
   render();
 }
 
@@ -667,7 +684,8 @@ function newGame() {
   const selectedLabel = ui.engineBuild.value === "full" ? "Stockfish 19 Full" : "Stockfish 19 Lite";
   game.setHeader("White", "ALPHA - " + selectedLabel);
   game.setHeader("Black", "OMEGA - " + selectedLabel);
-  ui.engineStatus.textContent = engines ? "Beide Engines sind bereit." : "Engines werden erst beim Start geladen.";
+  ui.engineStatus.textContent = engines ? "Beide Engines sind bereit." : "Engine wird beim Start geladen.";
+  resetAnalysis();
   resetAnalysis();
   render();
 }
