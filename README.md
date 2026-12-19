@@ -27,7 +27,7 @@ The two players are **independent instances of the same engine**, not two differ
 
 This program does **not** solve chess. No practical general-purpose chess engine can guarantee a perfect move in every possible position. Stockfish searches and evaluates a finite amount of the game tree, then plays its best move found within the available time and resources. Increasing the thinking time often improves the search, but does not turn it into a mathematical proof of perfect play.
 
-The 5-second setting is the strongest built-in time setting. The actual depth depends on the selected engine build, device, and position. For faster matches, choose Lite or keep the 600 ms default; for the strongest available analysis, choose Full and a longer thinking time.
+The 30-second setting is the longest built-in time setting. The actual depth depends on the selected engine build, device, and position. For faster matches, choose Lite or a shorter time; for the strongest available analysis, choose Full and a longer thinking time.
 
 ## Network and browser requirements
 
@@ -35,6 +35,7 @@ The application fetches these pinned dependencies when needed:
 
 - Stockfish.js 19.0.2 full or lite single-threaded worker and its matching WASM file from jsDelivr.
 - chess.js 1.4.0 ESM module from jsDelivr.
+- Lichess Syzygy tablebase HTTP API for supported endgame positions with seven or fewer pieces.
 
 An internet connection is required the first time the dependencies are loaded. The browser may cache them for later visits. The two Stockfish workers each load their own WebAssembly instance.
 
@@ -53,3 +54,4 @@ Use a current browser with WebAssembly and Web Workers enabled.
 - Both engines use one thread each. Hash is configured independently to 128 MB per engine in Full mode and 64 MB in Lite mode. Choose the build before the first start; changing it requires a page reload.
 - The engines play automatically; there is no human-move mode.
 - If the CDN or browser blocks the engine download, the match will not start. Check the browser console and network connection.
+- Exact endgame probing requires a connection to the public Lichess tablebase service. If it is unavailable or returns an unknown result, the app falls back to Stockfish.
