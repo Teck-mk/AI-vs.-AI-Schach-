@@ -181,6 +181,9 @@ class StockfishController {
     this.worker.postMessage("isready");
     await engineReady;
     this.worker.postMessage("ucinewgame");
+    const newGameReady = this.waitFor("readyok", 45000);
+    this.worker.postMessage("isready");
+    await newGameReady;
   }
 
   search(fen, moveTimeMs, onInfo) {
@@ -535,6 +538,7 @@ async function playLoop(token) {
     const position = game.fen();
     activeColor = color;
     currentEngine = engine;
+    ui.engineStatus.textContent = (color === "w" ? "ALPHA" : "OMEGA") + " analysiert die aktuelle Stellung.";
     render();
 
     try {
