@@ -33,7 +33,7 @@
       <div>
         <p class="eyebrow">MACHINE VS MACHINE / STANDARD CHESS</p>
         <h1>Two minds.<br><span>One board.</span></h1>
-        <p class="intro-copy">Zwei unabhängige Schach-Engines. Eine Stellung. Keine menschlichen Eingriffe.</p>
+        <p class="intro-copy">Beobachte zwei autonome Schach-Engines bei der Analyse: Suchbaum, Bewertung, Rechentiefe und Zugentscheidung in Echtzeit.</p>
       </div>
       <div class="intro-stats">
         <div><strong>19</strong><span>STOCKFISH CORE</span></div>
@@ -101,8 +101,8 @@
             <label class="setting">
               <span>Engine-Stärke</span>
               <select id="engineBuild">
-                <option value="lite">Lite · ca. 1,7 MB</option>
-                <option value="full" selected>Full · ca. 94 MB</option>
+                <option value="lite" selected>Lite · ca. 1,7 MB · schneller Start</option>
+                <option value="full">Full · ca. 94 MB · stärkere Engine</option>
               </select>
             </label>
             <label class="setting">
@@ -136,7 +136,7 @@
       <aside class="side-column">
         <section class="engine-panel">
           <div class="section-heading">
-            <div><span class="label-kicker">THE PLAYERS</span><h2>Engine room</h2></div>
+            <div><span class="label-kicker">LIVE THINKING</span><h2>Engine room</h2></div>
             <span class="engine-count">02 / 02</span>
           </div>
 
@@ -151,6 +151,7 @@
               <div><span>SUCHTIEFE</span><strong id="whiteDepth">—</strong></div>
               <div><span>KNOTEN / SEK.</span><strong id="whiteNodes">—</strong></div>
             </div>
+            <div class="search-track"><div class="search-track-label"><span>LIVE-SUCHE</span><strong id="whiteProgressText">WARTET</strong></div><div class="search-track-bar"><span id="whiteProgress"></span></div></div>
             <div class="pv-line"><span>VARIANTE</span><p id="whitePV">Noch keine Analyse vorhanden.</p></div>
           </article>
 
@@ -167,6 +168,7 @@
               <div><span>SUCHTIEFE</span><strong id="blackDepth">—</strong></div>
               <div><span>KNOTEN / SEK.</span><strong id="blackNodes">—</strong></div>
             </div>
+            <div class="search-track"><div class="search-track-label"><span>LIVE-SUCHE</span><strong id="blackProgressText">WARTET</strong></div><div class="search-track-bar"><span id="blackProgress"></span></div></div>
             <div class="pv-line"><span>VARIANTE</span><p id="blackPV">Noch keine Analyse vorhanden.</p></div>
           </article>
 
@@ -189,7 +191,7 @@
 
         <section class="principle-panel">
           <span class="label-kicker">ENGINE PRINCIPLE</span>
-          <p>Die Engines bewerten Stellungen und durchsuchen mögliche Fortsetzungen. In unterstützten Endspielen mit höchstens sieben Figuren werden exakte Syzygy-Tabellen genutzt. Jeder Zug wird vor seiner Übernahme gegen die Schachregeln geprüft.</p>
+          <p>Die Engines trainieren hier kein neues neuronales Netz. Du beobachtest ihre Live-Suche: Sie berechnen Varianten, bewerten Stellungen und wählen anschließend einen Zug. Unterstützte Endspiele mit höchstens sieben Figuren werden über Syzygy exakt nachgeschlagen.</p>
           <div class="principle-rule"><span></span><strong>SEARCH · EVALUATE · VERIFY</strong></div>
         </section>
       </aside>
