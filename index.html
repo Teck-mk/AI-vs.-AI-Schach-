@@ -109,10 +109,12 @@
               <span>Bedenkzeit pro Zug</span>
               <select id="thinkTime">
                 <option value="250">250 ms · Schnell</option>
-                <option value="600" selected>600 ms · Standard</option>
-                <option value="1200">1,2 s · Tief</option>
-                <option value="2500">2,5 s · Sehr tief</option>
-                <option value="5000">5 s · Maximum</option>
+                <option value="600">600 ms · Schnell</option>
+                <option value="1200">1,2 s · Standard</option>
+                <option value="2500" selected>2,5 s · Tief</option>
+                <option value="5000">5 s · Sehr tief</option>
+                <option value="15000">15 s · Extrem tief</option>
+                <option value="30000">30 s · Maximum</option>
               </select>
             </label>
             <label class="setting">
@@ -187,7 +189,7 @@
 
         <section class="principle-panel">
           <span class="label-kicker">ENGINE PRINCIPLE</span>
-          <p>Die Engines bewerten Stellungen und durchsuchen mögliche Fortsetzungen. Jede ausgespielte Bewegung wird vor ihrer Übernahme gegen die Schachregeln geprüft.</p>
+          <p>Die Engines bewerten Stellungen und durchsuchen mögliche Fortsetzungen. In unterstützten Endspielen mit höchstens sieben Figuren werden exakte Syzygy-Tabellen genutzt. Jeder Zug wird vor seiner Übernahme gegen die Schachregeln geprüft.</p>
           <div class="principle-rule"><span></span><strong>SEARCH · EVALUATE · VERIFY</strong></div>
         </section>
       </aside>
