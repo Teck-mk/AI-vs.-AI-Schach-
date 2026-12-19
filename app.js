@@ -58,6 +58,7 @@ let activeColor = null;
 let loopPromise = null;
 let lastAnalysis = { w: null, b: null };
 let animationPending = false;
+let lastTablebaseQueryAt = 0;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -401,7 +402,7 @@ function updateStatus() {
   }
 
   ui.startButton.disabled = isRunning || isLoading || game.isGameOver();
-  ui.engineBuild.disabled = Boolean(engines) || isLoading;
+  ui.engineBuild.disabled = Boolean(enginePromise) || Boolean(engines) || isLoading;
   ui.startLabel.textContent = history.length ? "Fortsetzen" : "Duell starten";
   ui.pauseButton.disabled = !isRunning;
 }
@@ -443,6 +444,14 @@ function paintEngineAnalysis() {
     const info = lastAnalysis[color];
     if (!info) continue;
     const prefix = color === "w" ? "white" : "black";
+    if (info.tablebase) {
+      $(prefix + "Eval").textContent = info.tablebase.category.toUpperCase();
+      $(prefix + "Depth").textContent = "TB ≤7";
+      $(prefix + "Nodes").textContent = "EXAKT";
+      const distance = Number.isFinite(info.tablebase.dtz) ? " · DTZ " + info.tablebase.dtz : "";
+      $(prefix + "PV").textContent = "SYZYGY EXAKT: " + info.tablebase.san + distance;
+      continue;
+    }
     $(prefix + "Eval").textContent = scoreText(info.score, color);
     $(prefix + "Depth").textContent = info.depth ? "D" + info.depth : "—";
     $(prefix + "Nodes").textContent = info.nps ? formatCompact(info.nps) : "—";
@@ -451,7 +460,7 @@ function paintEngineAnalysis() {
 }
 
 function updateAnalysis(color, info, fen) {
-  lastAnalysis[color] = Object.assign({}, lastAnalysis[color] || {}, info, { fen });
+  lastAnalysis[color] = Object.assign({}, lastAnalysis[color] || {}, info, { fen, tablebase: null });
   if (!animationPending) {
     animationPending = true;
     requestAnimationFrame(paintEngineAnalysis);
@@ -478,6 +487,47 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function pieceCount(fen) {
+  const placement = fen.split(" ")[0];
+  return (placement.match(/[prnbqk]/gi) || []).length;
+}
+
+async function probeSyzygy(fen) {
+  if (pieceCount(fen) > 7) return null;
+  const now = Date.now();
+  if (now - lastTablebaseQueryAt < 1200) return null;
+  lastTablebaseQueryAt = now;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+  try {
+    const url = "https://tablebase.lichess.ovh/standard?fen=" + encodeURIComponent(fen);
+    const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const exactCategories = new Set(["win", "draw", "loss", "cursed-win", "blessed-loss"]);
+    if (!exactCategories.has(data.category) || !Array.isArray(data.moves) || !data.moves.length) return null;
+    const best = data.moves[0];
+    if (!best || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(best.uci || "")) return null;
+    return {
+      uci: best.uci,
+      san: best.san || best.uci,
+      category: data.category,
+      dtz: best.dtz,
+      dtm: best.dtm
+    };
+  } catch (error) {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function showTablebaseAnalysis(color, result, fen) {
+  lastAnalysis[color] = { fen, tablebase: result };
+  paintEngineAnalysis();
+}
+
 async function playLoop(token) {
   while (token === runToken && isRunning && !game.isGameOver()) {
     const color = game.turn();
@@ -488,11 +538,21 @@ async function playLoop(token) {
     render();
 
     try {
-      const bestMove = await engine.search(
-        position,
-        Number(ui.thinkTime.value),
-        (info) => updateAnalysis(color, info, position)
-      );
+      const tablebase = await probeSyzygy(position);
+      if (token !== runToken || !isRunning) return;
+
+      let bestMove;
+      if (tablebase) {
+        bestMove = tablebase.uci;
+        showTablebaseAnalysis(color, tablebase, position);
+        ui.engineStatus.textContent = "Syzygy-Endspiel: exakter Tabellenzug für " + (color === "w" ? "ALPHA" : "OMEGA") + ".";
+      } else {
+        bestMove = await engine.search(
+          position,
+          Number(ui.thinkTime.value),
+          (info) => updateAnalysis(color, info, position)
+        );
+      }
 
       if (token !== runToken || !isRunning) return;
 
