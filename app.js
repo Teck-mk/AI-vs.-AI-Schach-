@@ -225,7 +225,7 @@ async function ensureEngines() {
       const source = await response.text();
       if (!source || source.length < 1000) throw new Error("Die Engine-Datei ist unvollständig.");
 
-      const bootstrap = 'var Module = { locateFile: function(path) { return "' + ENGINE_BASE + '" + path; } };\\n';
+      const bootstrap = 'var Module = { locateFile: function(path) { return "' + ENGINE_BASE + '" + path; } };\n';
       const blob = new Blob([bootstrap, source], { type: "text/javascript" });
       engineBlobUrl = URL.createObjectURL(blob);
 
