@@ -249,7 +249,7 @@ h1 span { color: #91a1b2; }
 .button-secondary { color: #dbe8f3; background: rgba(117, 145, 169, .1); }
 .button-quiet { color: #9caaba; background: rgba(117, 145, 169, .045); }
 .button-symbol { font-size: 12px; }
-.settings-row { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 10px; margin-top: 15px; }
+.settings-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: 10px; margin-top: 15px; }
 .setting { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .setting > span { color: #8493a3; font-size: 9px; }
 .setting select {
