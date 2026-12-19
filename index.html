@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d13">
+  <meta name="description" content="Zwei autonome Schach-Engines spielen gegeneinander. Live-Analyse, Zugprotokoll und PGN-Export.">
+  <title>AI vs AI — Schachlabor</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="AI versus AI Startseite">
+      <span class="brand-mark">A<span>/</span>I</span>
+      <span class="brand-copy">
+        <strong>CHESS LAB</strong>
+        <small>AUTONOMOUS MATCH SYSTEM</small>
+      </span>
+    </a>
+    <div class="topbar-meta">
+      <span class="live-dot"></span>
+      <span>LOCAL ENGINE MATCH</span>
+      <span class="version">BUILD 01</span>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">MACHINE VS MACHINE / STANDARD CHESS</p>
+        <h1>Two minds.<br><span>One board.</span></h1>
+        <p class="intro-copy">Zwei unabhängige Schach-Engines. Eine Stellung. Keine menschlichen Eingriffe.</p>
+      </div>
+      <div class="intro-stats">
+        <div><strong>19</strong><span>STOCKFISH CORE</span></div>
+        <div><strong>2</strong><span>ENGINE INSTANCES</span></div>
+        <div><strong>∞</strong><span>LEGAL CONTINUATIONS</span></div>
+      </div>
+    </section>
+
+    <section class="match-layout" aria-label="Schachpartie">
+      <div class="board-column">
+        <div class="board-topline">
+          <div class="board-label">
+            <span class="label-kicker">MATCH 001</span>
+            <strong>STANDARD POSITION</strong>
+          </div>
+          <div id="turnTag" class="turn-tag">READY TO START</div>
+        </div>
+
+        <div class="board-frame">
+          <div class="rank-labels" id="rankLabels" aria-hidden="true">
+            <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+          </div>
+          <div class="board-and-files">
+            <div id="board" class="board" role="img" aria-label="Schachbrett mit aktueller Stellung"></div>
+            <div class="file-labels" id="fileLabels" aria-hidden="true">
+              <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-footer">
+          <div class="status-block">
+            <span class="status-indicator" id="statusIndicator"></span>
+            <div>
+              <strong id="gameStatus">Bereit für die Partie</strong>
+              <small id="statusLine">Starte das Duell, um beide Engines zu laden.</small>
+            </div>
+          </div>
+          <div class="move-count">
+            <span>ZUG</span>
+            <strong id="moveCount">00</strong>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <div class="control-heading">
+            <div>
+              <span class="label-kicker">MATCH CONTROL</span>
+              <strong>Partie steuern</strong>
+            </div>
+            <span class="control-note">Alle Züge regelkonform geprüft</span>
+          </div>
+          <div class="control-buttons">
+            <button id="startButton" class="button button-primary" type="button">
+              <span class="button-symbol">▶</span><span id="startLabel">Duell starten</span>
+            </button>
+            <button id="pauseButton" class="button button-secondary" type="button" disabled>
+              <span class="button-symbol">Ⅱ</span>Pause
+            </button>
+            <button id="resetButton" class="button button-quiet" type="button">
+              <span class="button-symbol">↻</span>Neue Partie
+            </button>
+          </div>
+          <div class="settings-row">
+            <label class="setting">
+              <span>Bedenkzeit pro Zug</span>
+              <select id="thinkTime">
+                <option value="250">250 ms · Schnell</option>
+                <option value="600" selected>600 ms · Standard</option>
+                <option value="1200">1,2 s · Tief</option>
+                <option value="2500">2,5 s · Sehr tief</option>
+                <option value="5000">5 s · Maximum</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>Pause zwischen Zügen</span>
+              <select id="pace">
+                <option value="0">Keine Pause</option>
+                <option value="250">250 ms</option>
+                <option value="650" selected>650 ms</option>
+                <option value="1200">1,2 s</option>
+              </select>
+            </label>
+            <button id="flipButton" class="button button-quiet flip-button" type="button" title="Brett drehen">
+              <span class="button-symbol">⟳</span>Drehen
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-column">
+        <section class="engine-panel">
+          <div class="section-heading">
+            <div><span class="label-kicker">THE PLAYERS</span><h2>Engine room</h2></div>
+            <span class="engine-count">02 / 02</span>
+          </div>
+
+          <article class="engine-card white-card">
+            <div class="engine-card-top">
+              <div class="player-avatar white-avatar">♔</div>
+              <div class="player-name"><span>WHITE · PLAYER 01</span><strong>ALPHA</strong></div>
+              <span id="whiteState" class="player-state">STANDBY</span>
+            </div>
+            <div class="engine-metrics">
+              <div><span>BEWERTUNG</span><strong id="whiteEval">—</strong></div>
+              <div><span>SUCHTIEFE</span><strong id="whiteDepth">—</strong></div>
+              <div><span>KNOTEN / SEK.</span><strong id="whiteNodes">—</strong></div>
+            </div>
+            <div class="pv-line"><span>VARIANTE</span><p id="whitePV">Noch keine Analyse vorhanden.</p></div>
+          </article>
+
+          <div class="versus-divider"><span></span><strong>VS</strong><span></span></div>
+
+          <article class="engine-card black-card">
+            <div class="engine-card-top">
+              <div class="player-avatar black-avatar">♚</div>
+              <div class="player-name"><span>BLACK · PLAYER 02</span><strong>OMEGA</strong></div>
+              <span id="blackState" class="player-state">STANDBY</span>
+            </div>
+            <div class="engine-metrics">
+              <div><span>BEWERTUNG</span><strong id="blackEval">—</strong></div>
+              <div><span>SUCHTIEFE</span><strong id="blackDepth">—</strong></div>
+              <div><span>KNOTEN / SEK.</span><strong id="blackNodes">—</strong></div>
+            </div>
+            <div class="pv-line"><span>VARIANTE</span><p id="blackPV">Noch keine Analyse vorhanden.</p></div>
+          </article>
+
+          <div class="engine-footnote">
+            <span class="tiny-pulse"></span>
+            <span id="engineStatus">Engines werden erst beim Start geladen.</span>
+          </div>
+        </section>
+
+        <section class="history-panel">
+          <div class="section-heading history-heading">
+            <div><span class="label-kicker">GAME DATA</span><h2>Zugprotokoll</h2></div>
+            <button id="exportButton" class="text-button" type="button" disabled>PGN EXPORT ↗</button>
+          </div>
+          <div class="move-table-head"><span>NR.</span><span>WEISS</span><span>SCHWARZ</span></div>
+          <div id="moveList" class="move-list">
+            <div class="empty-history">Die Partie hat noch nicht begonnen.</div>
+          </div>
+        </section>
+
+        <section class="principle-panel">
+          <span class="label-kicker">ENGINE PRINCIPLE</span>
+          <p>Die Engines bewerten Stellungen und durchsuchen mögliche Fortsetzungen. Jede ausgespielte Bewegung wird vor ihrer Übernahme gegen die Schachregeln geprüft.</p>
+          <div class="principle-rule"><span></span><strong>SEARCH · EVALUATE · VERIFY</strong></div>
+        </section>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <span>AI VS AI CHESS LAB</span>
+      <span>STOCKFISH 19 · CHESS.JS 1.4.0</span>
+      <span>NO HUMAN MOVES</span>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
