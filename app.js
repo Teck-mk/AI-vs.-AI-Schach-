@@ -2,7 +2,7 @@ import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/ches
 
 const STOCKFISH_VERSION = "19.0.2";
 const ENGINE_BASE = "https://cdn.jsdelivr.net/npm/stockfish@" + STOCKFISH_VERSION + "/";
-const ENGINE_SCRIPT = ENGINE_BASE + "stockfish-19-lite-single.js";
+const ENGINE_FILES = { lite: "stockfish-19-lite-single.js", full: "stockfish-19-single.js" };
 const FILES = "abcdefgh";
 const PIECES = {
   w: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" },
@@ -25,6 +25,7 @@ const ui = {
   flipButton: $("flipButton"),
   exportButton: $("exportButton"),
   thinkTime: $("thinkTime"),
+  engineBuild: $("engineBuild"),
   pace: $("pace"),
   engineStatus: $("engineStatus"),
   whiteState: $("whiteState"),
@@ -42,8 +43,8 @@ const ui = {
 const game = new Chess();
 game.setHeader("Event", "AI vs AI Chess Lab");
 game.setHeader("Site", "GitHub Pages");
-game.setHeader("White", "ALPHA - Stockfish 19");
-game.setHeader("Black", "OMEGA - Stockfish 19");
+game.setHeader("White", "ALPHA - Stockfish 19 Full");
+game.setHeader("Black", "OMEGA - Stockfish 19 Full");
 
 let engines = null;
 let enginePromise = null;
@@ -164,13 +165,13 @@ class StockfishController {
     });
   }
 
-  async initialize() {
+  async initialize(hashSize) {
     const uciReady = this.waitFor("uciok", 45000);
     this.worker.postMessage("uci");
     await uciReady;
 
     this.worker.postMessage("setoption name Threads value 1");
-    this.worker.postMessage("setoption name Hash value 96");
+    this.worker.postMessage("setoption name Hash value " + hashSize);
     this.worker.postMessage("setoption name MultiPV value 1");
     this.worker.postMessage("setoption name Skill Level value 20");
     this.worker.postMessage("setoption name UCI_LimitStrength value false");
@@ -218,7 +219,11 @@ async function ensureEngines() {
   if (!enginePromise) {
     enginePromise = (async () => {
       ui.engineStatus.textContent = "Stockfish 19 wird geladen …";
-      const response = await fetch(ENGINE_SCRIPT, { cache: "force-cache" });
+      const selectedBuild = ui.engineBuild.value;
+      const engineScript = ENGINE_BASE + ENGINE_FILES[selectedBuild];
+      const buildLabel = selectedBuild === "full" ? "Full" : "Lite";
+      const hashSize = selectedBuild === "full" ? 128 : 64;
+      const response = await fetch(engineScript, { cache: "force-cache" });
       if (!response.ok) {
         throw new Error("Stockfish konnte nicht geladen werden (HTTP " + response.status + ").");
       }
@@ -236,9 +241,11 @@ async function ensureEngines() {
         b: new StockfishController(blackWorker)
       };
 
-      ui.engineStatus.textContent = "Initialisierung von ALPHA und OMEGA …";
-      await Promise.all([engines.w.initialize(), engines.b.initialize()]);
-      ui.engineStatus.textContent = "Beide Stockfish-19-Engines sind einsatzbereit.";
+      game.setHeader("White", "ALPHA - Stockfish 19 " + buildLabel);
+      game.setHeader("Black", "OMEGA - Stockfish 19 " + buildLabel);
+      ui.engineStatus.textContent = "Initialisierung von ALPHA und OMEGA · " + buildLabel + " …";
+      await Promise.all([engines.w.initialize(hashSize), engines.b.initialize(hashSize)]);
+      ui.engineStatus.textContent = "Beide Stockfish-19-" + buildLabel + "-Engines sind einsatzbereit."; 
       return engines;
     })().catch((error) => {
       if (engines) {
@@ -394,6 +401,7 @@ function updateStatus() {
   }
 
   ui.startButton.disabled = isRunning || isLoading || game.isGameOver();
+  ui.engineBuild.disabled = Boolean(engines) || isLoading;
   ui.startLabel.textContent = history.length ? "Fortsetzen" : "Duell starten";
   ui.pauseButton.disabled = !isRunning;
 }
@@ -537,6 +545,7 @@ async function startGame() {
   const token = ++runToken;
   isLoading = true;
   ui.startButton.disabled = true;
+  ui.engineBuild.disabled = true;
   ui.startLabel.textContent = "Engines laden …";
   ui.engineStatus.textContent = "Stockfish 19 wird initialisiert …";
   try {
@@ -562,6 +571,7 @@ async function startGame() {
   } catch (error) {
     if (token === runToken) {
       isLoading = false;
+      ui.engineBuild.disabled = false;
       ui.engineStatus.textContent = "Laden fehlgeschlagen: " + error.message;
       ui.statusLine.textContent = "Prüfe die Internetverbindung und starte erneut.";
       render();
@@ -590,8 +600,9 @@ function newGame() {
   game.reset();
   game.setHeader("Event", "AI vs AI Chess Lab");
   game.setHeader("Site", "GitHub Pages");
-  game.setHeader("White", "ALPHA - Stockfish 19");
-  game.setHeader("Black", "OMEGA - Stockfish 19");
+  const selectedLabel = ui.engineBuild.value === "full" ? "Stockfish 19 Full" : "Stockfish 19 Lite";
+  game.setHeader("White", "ALPHA - " + selectedLabel);
+  game.setHeader("Black", "OMEGA - " + selectedLabel);
   ui.engineStatus.textContent = engines ? "Beide Engines sind bereit." : "Engines werden erst beim Start geladen.";
   resetAnalysis();
   render();
